@@ -1,5 +1,5 @@
-﻿#include <iostream>;
-#include <cmath>;
+#include <iostream>
+#include <cmath>
 using namespace std;
 
 int susceptible = 80;
@@ -9,11 +9,15 @@ int day = 0;
 int total = 100;
 double infectionRate = 0.20;
 double recoveryRate = 0.10;
+int populationHistory[101][3] { {80, 10, 10} };
+int dailyNewInfections[101] = {};
+int dailyRecoveries[101] = {};
 void showPopulation(int day, int susceptible, int infected, int recovered);
 void menu();
 void simulateDay();
 int checkPopulation(int susceptible, int infected, int recovered);
 void changeParameters();
+void showHistory();
 
 int main() {
 	showPopulation(day, susceptible, infected, recovered);
@@ -35,7 +39,8 @@ void menu() {
 	cout << "=== Epidemic Simulator ===" << endl;
 	cout << "1.Simulate next day" << endl;
 	cout << "2. Change model parameters" << endl;
-	cout << "3. Exit" << endl;
+	cout << "3. Show simulation history" << endl;
+	cout << "4. Exit" << endl;
 	cout << "Your choice: ";
 	cin >> choice;
 	cout << "" << endl;
@@ -47,6 +52,9 @@ void menu() {
 		changeParameters();
 		break;
 	case 3:
+		showHistory();
+		break;
+	case 4:
 		cout << "Exiting..." << endl;
 		exit(0);
 	default:
@@ -57,6 +65,11 @@ void menu() {
 }
 
 void simulateDay() {
+	if (day == 100) {
+		cout << "Simulation has reached the maximum amount of days." << endl;
+		cout << "" << endl;
+		main();
+	}
 	int newInfected = infected * infectionRate;
 	int newRecovered = infected * recoveryRate;
 	newInfected = min(newInfected, susceptible);
@@ -65,6 +78,11 @@ void simulateDay() {
 	recovered = floor(recovered + newRecovered);
 	susceptible = floor(susceptible - newInfected);
 	day++;
+	populationHistory[day][0] = susceptible;
+	populationHistory[day][1] = infected;
+	populationHistory[day][2] = recovered;
+	dailyNewInfections[day-1] = newInfected;
+	dailyRecoveries[day-1] = newRecovered;
 	checkPopulation(susceptible, infected, recovered);
 }
 
@@ -102,6 +120,15 @@ void changeParameters() {
 	else {
 		cout << "Parameter updated." << endl;
 		recoveryRate = newRecoveryRate;
+	}
+	cout << "" << endl;
+	main();
+}
+
+void showHistory() {
+	cout << "Day " << 0 << ": Susceptible: " << populationHistory[0][0] << ", Infected: " << populationHistory[0][1] << ", Recovered: " << populationHistory[0][2] << ", New Infections: -, New Recoveries: -" << endl;
+	for (int i = 1; i <= day-1; i++) {
+		cout << "Day " << i << ": Susceptible: " << populationHistory[i][0] << ", Infected: " << populationHistory[i][1] << ", Recovered: " << populationHistory[i][2] << ", New Infections: " << dailyNewInfections[i] << ", New Recoveries: " << dailyRecoveries[i] << endl;
 	}
 	cout << "" << endl;
 	main();
